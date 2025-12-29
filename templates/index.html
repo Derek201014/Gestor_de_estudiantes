@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Estudiantes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Encabezado -->
+    <header>
+        <div class="container">
+            <h1>🎓 Gestor de Estudiantes</h1>
+            <p>Sistema de gestión académica</p>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="container">
+        
+        <!-- Estadísticas -->
+        <section class="estadisticas">
+            <div class="stat-card">
+                <h3 id="totalEstudiantes">0</h3>
+                <p>Estudiantes</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalNotas">0</h3>
+                <p>Notas Registradas</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="promedioGeneral">0.0</h3>
+                <p>Promedio General</p>
+            </div>
+        </section>
+
+        <!-- Formulario para agregar estudiante -->
+        <section class="formulario-seccion">
+            <h2>➕ Agregar Nuevo Estudiante</h2>
+            <form id="formEstudiante">
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" required placeholder="Ej: Juan">
+                </div>
+                
+                <div class="form-group">
+                    <label for="apellido">Apellido:</label>
+                    <input type="text" id="apellido" name="apellido" required placeholder="Ej: Pérez">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edad">Edad:</label>
+                    <input type="number" id="edad" name="edad" min="5" max="100" required placeholder="Ej: 15">
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Agregar Estudiante</button>
+            </form>
+        </section>
+
+        <!-- Buscador -->
+        <section class="busqueda-seccion">
+            <h2>🔍 Buscar Estudiante</h2>
+            <input 
+                type="text" 
+                id="buscarEstudiante" 
+                placeholder="Buscar por nombre o apellido..."
+                class="input-busqueda">
+        </section>
+
+        <!-- Tabla de estudiantes -->
+        <section class="tabla-seccion">
+            <h2>📊 Lista de Estudiantes</h2>
+            <div class="tabla-contenedor">
+                <table id="tablaEstudiantes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>Edad</th>
+                            <th>Notas</th>
+                            <th>Promedio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla">
+                        <!-- Los estudiantes se cargan aquí dinámicamente -->
+                        <tr>
+                            <td colspan="6" class="sin-datos">No hay estudiantes registrados</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal para agregar notas -->
+    <div id="modalNota" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar">&times;</span>
+            <h2>📝 Agregar Nota</h2>
+            <p id="nombreEstudianteModal"></p>
+            <form id="formNota">
+                <input type="hidden" id="idEstudianteNota">
+                <div class="form-group">
+                    <label for="nota">Nota (0-100):</label>
+                    <input type="number" id="nota" name="nota" min="0" max="100" step="0.1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Agregar Nota</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Área de notificaciones -->
+    <div id="notificaciones"></div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 Gestor de Estudiantes | Desarrollado para uso escolar</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
