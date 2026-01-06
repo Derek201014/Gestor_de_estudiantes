@@ -3,122 +3,798 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestor de Estudiantes</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <title>🎓 Gestor de Estudiantes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========================================
+           RESET Y VARIABLES
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --white: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ========================================
+           NAVBAR
+        ======================================== */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px var(--shadow-lg);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .navbar-brand i {
+            font-size: 2rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ========================================
+           STATS CARDS
+        ======================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.purple { background: var(--gradient-1); }
+        .stat-icon.blue { background: var(--gradient-3); }
+        .stat-icon.green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .stat-icon.red { background: var(--gradient-2); }
+
+        .stat-content h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-content p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* ========================================
+           MAIN CONTAINER
+        ======================================== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        /* ========================================
+           CARDS
+        ======================================== */
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px var(--shadow-lg);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        /* ========================================
+           FORM
+        ======================================== */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: var(--light);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* ========================================
+           BUTTONS
+        ======================================== */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: scale(1.05);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        /* ========================================
+           SEARCH
+        ======================================== */
+        .search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .search-box input {
+            padding-left: 3rem;
+        }
+
+        /* ========================================
+           TABLE
+        ======================================== */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        thead th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        tbody td {
+            padding: 1rem;
+            color: var(--dark);
+        }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge.excellent { background: #d1fae5; color: #065f46; }
+        .badge.very-good { background: #dbeafe; color: #1e40af; }
+        .badge.good { background: #fef3c7; color: #92400e; }
+        .badge.approved { background: #e0e7ff; color: #3730a3; }
+        .badge.failed { background: #fee2e2; color: #991b1b; }
+        .badge.pending { background: #f3f4f6; color: #6b7280; }
+
+        .grades-list {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .grade-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ========================================
+           ALERTS
+        ======================================== */
+        .alert {
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- Encabezado -->
-    <header>
-        <div class="container">
-            <h1>🎓 Gestor de Estudiantes</h1>
-            <p>Sistema de gestión académica</p>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Gestor de Estudiantes</span>
         </div>
-    </header>
+        <div style="color: #6b7280; font-size: 0.9rem;">
+            <i class="far fa-calendar-alt"></i>
+            <span id="currentDate"></span>
+        </div>
+    </nav>
 
-    <!-- Contenido principal -->
-    <main class="container">
-        
-        <!-- Estadísticas -->
-        <section class="estadisticas">
+    <div class="container">
+        <!-- ESTADÍSTICAS -->
+        <div class="stats-grid">
             <div class="stat-card">
-                <h3 id="totalEstudiantes">0</h3>
-                <p>Estudiantes</p>
+                <div class="stat-icon purple">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalStudents">0</h3>
+                    <p>Total Estudiantes</p>
+                </div>
             </div>
+
             <div class="stat-card">
-                <h3 id="totalNotas">0</h3>
-                <p>Notas Registradas</p>
+                <div class="stat-icon blue">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="generalAverage">0</h3>
+                    <p>Promedio General</p>
+                </div>
             </div>
+
             <div class="stat-card">
-                <h3 id="promedioGeneral">0.0</h3>
-                <p>Promedio General</p>
+                <div class="stat-icon green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="approvedCount">0</h3>
+                    <p>Aprobados</p>
+                </div>
             </div>
-        </section>
 
-        <!-- Formulario para agregar estudiante -->
-        <section class="formulario-seccion">
-            <h2>➕ Agregar Nuevo Estudiante</h2>
-            <form id="formEstudiante">
-                <div class="form-group">
-                    <label for="nombre">Nombre:</label>
-                    <input type="text" id="nombre" name="nombre" required placeholder="Ej: Juan">
+            <div class="stat-card">
+                <div class="stat-icon red">
+                    <i class="fas fa-times-circle"></i>
                 </div>
-                
-                <div class="form-group">
-                    <label for="apellido">Apellido:</label>
-                    <input type="text" id="apellido" name="apellido" required placeholder="Ej: Pérez">
+                <div class="stat-content">
+                    <h3 id="failedCount">0</h3>
+                    <p>Reprobados</p>
                 </div>
-                
-                <div class="form-group">
-                    <label for="edad">Edad:</label>
-                    <input type="number" id="edad" name="edad" min="5" max="100" required placeholder="Ej: 15">
-                </div>
-                
-                <button type="submit" class="btn btn-primary">Agregar Estudiante</button>
-            </form>
-        </section>
-
-        <!-- Buscador -->
-        <section class="busqueda-seccion">
-            <h2>🔍 Buscar Estudiante</h2>
-            <input 
-                type="text" 
-                id="buscarEstudiante" 
-                placeholder="Buscar por nombre o apellido..."
-                class="input-busqueda">
-        </section>
-
-        <!-- Tabla de estudiantes -->
-        <section class="tabla-seccion">
-            <h2>📊 Lista de Estudiantes</h2>
-            <div class="tabla-contenedor">
-                <table id="tablaEstudiantes">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nombre Completo</th>
-                            <th>Edad</th>
-                            <th>Notas</th>
-                            <th>Promedio</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cuerpoTabla">
-                        <!-- Los estudiantes se cargan aquí dinámicamente -->
-                        <tr>
-                            <td colspan="6" class="sin-datos">No hay estudiantes registrados</td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
-        </section>
-    </main>
+        </div>
 
-    <!-- Modal para agregar notas -->
-    <div id="modalNota" class="modal">
-        <div class="modal-contenido">
-            <span class="cerrar">&times;</span>
-            <h2>📝 Agregar Nota</h2>
-            <p id="nombreEstudianteModal"></p>
-            <form id="formNota">
-                <input type="hidden" id="idEstudianteNota">
-                <div class="form-group">
-                    <label for="nota">Nota (0-100):</label>
-                    <input type="number" id="nota" name="nota" min="0" max="100" step="0.1" required>
+        <!-- GRID PRINCIPAL -->
+        <div class="main-grid">
+            <!-- FORMULARIO -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-plus"></i>
+                    <h2>Agregar Estudiante</h2>
                 </div>
-                <button type="submit" class="btn btn-primary">Agregar Nota</button>
-            </form>
+
+                <div id="alertContainer"></div>
+
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="studentName">
+                            <i class="fas fa-user"></i> Nombre Completo
+                        </label>
+                        <input type="text" id="studentName" class="form-control" placeholder="Ej: Juan Pérez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentEmail">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <input type="email" id="studentEmail" class="form-control" placeholder="Ej: juan@example.com" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i>
+                        Agregar Estudiante
+                    </button>
+                </form>
+            </div>
+
+            <!-- TABLA DE ESTUDIANTES -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-table"></i>
+                    <h2>Lista de Estudiantes</h2>
+                </div>
+
+                <!-- BÚSQUEDA -->
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Buscar por nombre...">
+                </div>
+
+                <!-- TABLA -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Notas</th>
+                                <th>Promedio</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>No hay estudiantes registrados</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Área de notificaciones -->
-    <div id="notificaciones"></div>
+    <script>
+        // ========================================
+        // VARIABLES GLOBALES
+        // ========================================
+        let students = [];
 
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2024 Gestor de Estudiantes | Desarrollado para uso escolar</p>
-    </footer>
+        // ========================================
+        // INICIALIZACIÓN
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCurrentDate();
+            loadStudents();
+            setupEventListeners();
+        });
 
-    <!-- JavaScript -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+        function setupEventListeners() {
+            document.getElementById('studentForm').addEventListener('submit', handleAddStudent);
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+        }
+
+        // ========================================
+        // FECHA ACTUAL
+        // ========================================
+        function updateCurrentDate() {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const date = new Date().toLocaleDateString('es-ES', options);
+            document.getElementById('currentDate').textContent = date;
+        }
+
+        // ========================================
+        // CARGAR ESTUDIANTES
+        // ========================================
+        async function loadStudents() {
+            try {
+                const response = await fetch('/api/students');
+                const data = await response.json();
+                
+                if (data.success) {
+                    students = data.students;
+                    renderStudents(students);
+                    updateStats();
+                }
+            } catch (error) {
+                showAlert('Error al cargar los estudiantes', 'error');
+            }
+        }
+
+        // ========================================
+        // AGREGAR ESTUDIANTE
+        // ========================================
+        async function handleAddStudent(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('studentName').value.trim();
+            const email = document.getElementById('studentEmail').value.trim();
+            
+            try {
+                const response = await fetch('/api/students', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('¡Estudiante agregado exitosamente!', 'success');
+                    document.getElementById('studentForm').reset();
+                    loadStudents();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error al agregar el estudiante', 'error');
+            }
+        }
+
+        // ========================================
+        // AGREGAR NOTA
+        // ========================================
+        async function addGrade(studentId) {
+            const grade = prompt('Ingrese la nota (0-100):');
+            
+            if (grade === null) return;
+            
+            const gradeNum = parseFloat(grade);
+            
+            if (isNaN(gradeNum) || gradeNum < 0 || gradeNum > 100) {
+                showAlert('La nota debe ser un número entre 0 y 100', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/students/${studentId}/grades`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ grade: gradeNum })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('¡Nota agregada exitosamente!', 'success');
+                    loadStudents();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error al agregar la nota', 'error');
+            }
+        }
+
+        // ========================================
+        // ELIMINAR ESTUDIANTE
+        // ========================================
+        async function deleteStudent(studentId, studentName) {
+            if (!confirm(`¿Está seguro de eliminar a ${studentName}?`)) return;
+            
+            try {
+                const response = await fetch(`/api/students/${studentId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('¡Estudiante eliminado exitosamente!', 'success');
+                    loadStudents();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error al eliminar el estudiante', 'error');
+            }
+        }
+
+        // ========================================
+        // RENDERIZAR ESTUDIANTES
+        // ========================================
+        function renderStudents(studentsToRender) {
+            const tbody = document.getElementById('studentsTableBody');
+            
+            if (studentsToRender.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No hay estudiantes registrados</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = studentsToRender.map(student => `
+                <tr>
+                    <td><strong>${student.name}</strong></td>
+                    <td>${student.email}</td>
+                    <td>
+                        <div class="grades-list">
+                            ${student.grades.length > 0 
+                                ? student.grades.map(g => `<span class="grade-badge">${g}</span>`).join('') 
+                                : '<span style="color: #9ca3af;">Sin notas</span>'}
+                        </div>
+                    </td>
+                    <td><strong>${student.average}</strong></td>
+                    <td>${getStatusBadge(student.status)}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-success" onclick="addGrade(${student.id})">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteStudent(${student.id}, '${student.name}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========================================
+        // BADGE DE ESTADO
+        // ========================================
+        function getStatusBadge(status) {
+            const badges = {
+                'Excelente': 'excellent',
+                'Muy Bueno': 'very-good',
+                'Bueno': 'good',
+                'Aprobado': 'approved',
+                'Reprobado': 'failed',
+                'Sin calificar': 'pending'
+            };
+            
+            const className = badges[status] || 'pending';
+            return `<span class="badge ${className}">${status}</span>`;
+        }
+
+        // ========================================
+        // BÚSQUEDA
+        // ========================================
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = students.filter(s => 
+                s.name.toLowerCase().includes(searchTerm) ||
+                s.email.toLowerCase().includes(searchTerm)
+            );
+            renderStudents(filtered);
+        }
+
+        // ========================================
+        // ACTUALIZAR ESTADÍSTICAS
+        // ========================================
+        async function updateStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('totalStudents').textContent = stats.total;
+                    document.getElementById('generalAverage').textContent = stats.average;
+                    document.getElementById('approvedCount').textContent = stats.approved;
+                    document.getElementById('failedCount').textContent = stats.failed;
+                }
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        // ========================================
+        // ALERTAS
+        // ========================================
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+            
+            alertContainer.innerHTML = `
+                <div class="alert ${alertClass}">
+                    <i class="fas fa-${icon}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 4000);
+        }
+    </script>
 </body>
 </html>
